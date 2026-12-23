@@ -1,24 +1,60 @@
-# Screenshot to Pixel
+# Arabic Learning App
 
-Implement exactly the screenshot and nothing else
+Landing page dan formulir minat untuk **Arabic Learning App**, platform *Personal Learning Management System* (LMS) bagi guru Bahasa Arab.
 
-This project was built with [Lovable](https://lovable.dev).
+## Tech Stack
 
-## Build with Lovable
+- **Framework**: TanStack Start (React 19 + TypeScript + Vite 8 + Nitro)
+- **Styling**: Tailwind CSS v4 + shadcn/ui (Radix UI)
+- **Validation & Data**: Zod, TanStack Query
+- **Database**: Supabase (Postgres + RLS)
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/84fbaad5-0c0c-4829-bf56-595d5d47f4b9).
+## Pengembangan Lokal
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+### 1. Instal dependensi
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+npm install
+```
+
+### 2. Konfigurasi environment variables
+
+Buat file `.env.local` (di-ignore Git) untuk pengembangan lokal:
+
+```env
+SUPABASE_PROJECT_ID=your-project-ref
+SUPABASE_URL=https://your-project-ref.supabase.co
+SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-or-secret-key
+
+VITE_SUPABASE_PROJECT_ID=your-project-ref
+VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+```
+
+> Jangan simpan `SUPABASE_SERVICE_ROLE_KEY` di file yang terlacak oleh Git atau di variabel berawalan `VITE_`.
+
+### 3. Migrasi Database (Supabase)
+
+Skema database dikelola di `supabase/migrations/`. Untuk proyek Supabase baru, jalankan:
+
+```sh
+npx supabase link --project-ref <your-project-ref>
+npx supabase db push
+```
+
+### 4. Jalankan server pengembangan
+
+```sh
 npm run dev
 ```
+
+## Perintah Lainnya
+
+| Perintah | Keterangan |
+| --- | --- |
+| `npm run build` | Build produksi (client + SSR + Nitro) |
+| `npm run preview` | Pratinjau hasil build produksi |
+| `npm test` | Menjalankan pengujian Vitest |
+| `npm run lint` | Menjalankan pemeriksaan ESLint |
+| `npm run format` | Memformat kode dengan Prettier |
