@@ -10,33 +10,63 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as KetentuanRouteImport } from './routes/ketentuan'
+import { Route as MulaiRouteImport } from './routes/mulai'
+import { Route as PrivasiRouteImport } from './routes/privasi'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const KetentuanRoute = KetentuanRouteImport.update({
+  id: '/ketentuan',
+  path: '/ketentuan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MulaiRoute = MulaiRouteImport.update({
+  id: '/mulai',
+  path: '/mulai',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivasiRoute = PrivasiRouteImport.update({
+  id: '/privasi',
+  path: '/privasi',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ketentuan': typeof KetentuanRoute
+  '/mulai': typeof MulaiRoute
+  '/privasi': typeof PrivasiRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ketentuan': typeof KetentuanRoute
+  '/mulai': typeof MulaiRoute
+  '/privasi': typeof PrivasiRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/ketentuan': typeof KetentuanRoute
+  '/mulai': typeof MulaiRoute
+  '/privasi': typeof PrivasiRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/ketentuan' | '/mulai' | '/privasi'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/ketentuan' | '/mulai' | '/privasi'
+  id: '__root__' | '/' | '/ketentuan' | '/mulai' | '/privasi'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  KetentuanRoute: typeof KetentuanRoute
+  MulaiRoute: typeof MulaiRoute
+  PrivasiRoute: typeof PrivasiRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +78,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ketentuan': {
+      id: '/ketentuan'
+      path: '/ketentuan'
+      fullPath: '/ketentuan'
+      preLoaderRoute: typeof KetentuanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mulai': {
+      id: '/mulai'
+      path: '/mulai'
+      fullPath: '/mulai'
+      preLoaderRoute: typeof MulaiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privasi': {
+      id: '/privasi'
+      path: '/privasi'
+      fullPath: '/privasi'
+      preLoaderRoute: typeof PrivasiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  KetentuanRoute: KetentuanRoute,
+  MulaiRoute: MulaiRoute,
+  PrivasiRoute: PrivasiRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

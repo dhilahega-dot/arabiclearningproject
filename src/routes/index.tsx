@@ -1,23 +1,66 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+import {
+  ArabicExperience,
+  Benefits,
+  Faq,
+  Features,
+  FinalCta,
+  Hero,
+  HowItWorks,
+  InterfacePreview,
+  ValueProposition,
+} from "@/components/landing/sections";
+import { SiteFooter } from "@/components/landing/SiteFooter";
+import { SiteHeader } from "@/components/landing/SiteHeader";
+
+const TITLE = "Arabic Learning App | Personal LMS untuk Guru Bahasa Arab";
+const DESCRIPTION =
+  "Arabic Learning App adalah platform Personal LMS untuk membantu guru Bahasa Arab mengelola pembelajaran, materi, asesmen, perkembangan siswa, dan administrasi mengajar dalam satu sistem.";
+
+// No og:image here: hosting supplies the project's preview image.
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      {
+        name: "keywords",
+        content:
+          "Personal LMS Bahasa Arab, aplikasi pembelajaran Bahasa Arab, LMS Bahasa Arab, sistem administrasi guru, platform pembelajaran Bahasa Arab, manajemen pembelajaran guru, aplikasi guru Bahasa Arab",
+      },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { property: "og:locale", content: "id_ID" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <>
+      <a
+        href="#konten"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-pink focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-emerald-deep"
+      >
+        Lewati ke konten
+      </a>
+      <SiteHeader trackSections />
+      <main id="konten">
+        <Hero />
+        <ValueProposition />
+        <Features />
+        <InterfacePreview />
+        <ArabicExperience />
+        <HowItWorks />
+        <Benefits />
+        <Faq />
+        <FinalCta />
+      </main>
+      <SiteFooter />
+    </>
   );
 }

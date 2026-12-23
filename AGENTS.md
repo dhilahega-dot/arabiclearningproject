@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Landing-page UI lives in `src/components/landing/`; routes only compose it. Why: keeps route files thin and sections reusable.
+- Product previews are markup mockups in `src/components/landing/mockups.tsx`, not image files. Why: sharp at any size and swappable for real screenshots later.
+- Brand colors are tokens in `src/styles.css` (`emerald`, `pink`, `ivory`, …); use `pink-deep` for pink text on light surfaces. Why: plain pink fails contrast on white.
+- Arabic text always carries `lang="ar"` and `dir="rtl"`. Why: the Arabic font and shaping rules key off `lang`.
+- The interest form validates with `src/lib/interest.schema.ts` on both sides and saves through `src/lib/interest.functions.ts`. Why: one rule set, no browser access to submissions.
