@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -11,6 +11,7 @@ import { SectionLink } from "./SectionLink";
 export function SiteHeader({ trackSections = false }: { trackSections?: boolean }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string | null>(trackSections ? "beranda" : null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!trackSections) return;
@@ -20,24 +21,42 @@ export function SiteHeader({ trackSections = false }: { trackSections?: boolean 
         const el = document.getElementById(item.hash);
         if (el && el.getBoundingClientRect().top <= 140) current = item.hash;
       }
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const lastItem = NAV_ITEMS[NAV_ITEMS.length - 1];
+      if (atBottom && lastItem) current = lastItem.hash;
       setActive(current);
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, [trackSections]);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        menuButtonRef.current?.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-ivory/15 bg-emerald text-ivory">
+    <>
+      <a
+        href="#konten"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-pink focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-emerald-deep"
+      >
+        Lewati ke konten
+      </a>
+      <header className="sticky top-0 z-50 border-b border-ivory/15 bg-emerald text-ivory">
       <div className="shell flex h-16 items-center justify-between gap-6">
         <SectionLink hash="beranda" aria-label="Arabic Learning App — Beranda" className="shrink-0">
           <Logo />
@@ -85,6 +104,7 @@ export function SiteHeader({ trackSections = false }: { trackSections?: boolean 
             Mulai Sekarang
           </Link>
           <button
+            ref={menuButtonRef}
             type="button"
             className="inline-flex size-11 items-center justify-center border border-ivory/25 lg:hidden"
             aria-expanded={open}
@@ -140,5 +160,6 @@ export function SiteHeader({ trackSections = false }: { trackSections?: boolean 
         </nav>
       </div>
     </header>
+    </>
   );
 }

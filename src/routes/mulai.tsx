@@ -26,7 +26,7 @@ function MulaiPage() {
   return (
     <>
       <SiteHeader />
-      <main className="grid min-h-[calc(100vh-4rem)] lg:grid-cols-12">
+      <main id="konten" className="grid min-h-[calc(100vh-4rem)] lg:grid-cols-12">
         <section className="relative overflow-hidden bg-emerald text-ivory lg:col-span-6">
           <div className="grid-lines pointer-events-none absolute inset-0" aria-hidden="true" />
           <div className="relative flex h-full flex-col justify-between gap-16 px-5 py-14 md:px-10 md:py-20">

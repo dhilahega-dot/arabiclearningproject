@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useState, type KeyboardEvent, type ReactNode } from "react";
 
 import {
   Accordion,
@@ -347,6 +347,26 @@ export function ArabicExperience() {
   const [activeId, setActiveId] = useState<string>(ARABIC_CATEGORIES[0].id);
   const active = ARABIC_CATEGORIES.find((c) => c.id === activeId) ?? ARABIC_CATEGORIES[0];
 
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const count = ARABIC_CATEGORIES.length;
+    let nextIndex: number | undefined;
+    if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+      nextIndex = (index + 1) % count;
+    } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
+      nextIndex = (index - 1 + count) % count;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = count - 1;
+    }
+    if (nextIndex === undefined) return;
+    const next = ARABIC_CATEGORIES[nextIndex];
+    if (!next) return;
+    event.preventDefault();
+    setActiveId(next.id);
+    document.getElementById(`tab-${next.id}`)?.focus();
+  };
+
   return (
     <section id="pembelajaran" className="bg-sage">
       <div className="shell py-20 md:py-32">
@@ -380,7 +400,9 @@ export function ArabicExperience() {
                   id={`tab-${c.id}`}
                   aria-selected={selected}
                   aria-controls="panel-materi"
+                  tabIndex={selected ? 0 : -1}
                   onClick={() => setActiveId(c.id)}
+                  onKeyDown={(e) => handleTabKeyDown(e, i)}
                   className={cn(
                     "grid w-full grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-4 border-b border-charcoal/25 py-4 text-left transition-colors duration-200 md:py-5",
                     selected ? "text-emerald" : "text-charcoal/70 hover:text-emerald",

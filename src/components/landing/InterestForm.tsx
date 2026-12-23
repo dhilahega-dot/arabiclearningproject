@@ -36,8 +36,17 @@ export function InterestForm() {
     onError: () => setFailed(true),
   });
 
-  const set = (key: keyof typeof values) => (value: string) =>
+  const set = (key: keyof typeof values) => (value: string) => {
     setValues((prev) => ({ ...prev, [key]: value }));
+    if (key !== "website") {
+      setErrors((prev) => {
+        if (!prev[key]) return prev;
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
+    }
+  };
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -46,6 +55,7 @@ export function InterestForm() {
     const parsed = interestSchema.safeParse(values);
     if (!parsed.success) {
       const next: Errors = {};
+      let firstKey: FieldName | undefined;
       for (const issue of parsed.error.issues) {
         const key = issue.path[0];
         if (
@@ -53,9 +63,11 @@ export function InterestForm() {
           !next[key]
         ) {
           next[key] = issue.message;
+          firstKey ??= key;
         }
       }
       setErrors(next);
+      if (firstKey) document.getElementById(firstKey)?.focus();
       return;
     }
     setErrors({});
@@ -143,10 +155,13 @@ export function InterestForm() {
           value={values.institution}
           onChange={(e) => set("institution")(e.target.value)}
           aria-invalid={errors.institution ? true : undefined}
+          aria-describedby={errors.institution ? "institution-error" : undefined}
           className={`mt-2 ${fieldClass}`}
         />
         {errors.institution ? (
-          <p className="mt-2 text-sm text-destructive">{errors.institution}</p>
+          <p id="institution-error" className="mt-2 text-sm text-destructive">
+            {errors.institution}
+          </p>
         ) : null}
       </div>
 
@@ -162,9 +177,14 @@ export function InterestForm() {
           value={values.message}
           onChange={(e) => set("message")(e.target.value)}
           aria-invalid={errors.message ? true : undefined}
+          aria-describedby={errors.message ? "message-error" : undefined}
           className={`mt-2 ${fieldClass} h-auto py-3`}
         />
-        {errors.message ? <p className="mt-2 text-sm text-destructive">{errors.message}</p> : null}
+        {errors.message ? (
+          <p id="message-error" className="mt-2 text-sm text-destructive">
+            {errors.message}
+          </p>
+        ) : null}
       </div>
 
       {/* Hidden from people; bots tend to fill it. */}

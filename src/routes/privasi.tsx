@@ -40,5 +40,9 @@ export const Route = createFileRoute("/privasi")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: () => <LegalPage label="Privasi" title="Privacy Policy" sections={SECTIONS} />,
+  component: PrivasiPage,
 });
+
+function PrivasiPage() {
+  return <LegalPage label="Privasi" title="Privacy Policy" sections={SECTIONS} />;
+}

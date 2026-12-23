@@ -40,5 +40,9 @@ export const Route = createFileRoute("/ketentuan")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: () => <LegalPage label="Ketentuan" title="Terms of Service" sections={SECTIONS} />,
+  component: KetentuanPage,
 });
+
+function KetentuanPage() {
+  return <LegalPage label="Ketentuan" title="Terms of Service" sections={SECTIONS} />;
+}

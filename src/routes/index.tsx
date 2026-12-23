@@ -42,12 +42,6 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <>
-      <a
-        href="#konten"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-pink focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-emerald-deep"
-      >
-        Lewati ke konten
-      </a>
       <SiteHeader trackSections />
       <main id="konten">
         <Hero />

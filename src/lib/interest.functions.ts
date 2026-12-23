@@ -28,13 +28,18 @@ export const submitInterest = createServerFn({ method: "POST" })
       data.message ? `\n${data.message}` : null,
     ].filter((line): line is string => line !== null);
 
-    await notifyOwner(
-      {
-        subject: "Pesan baru dari formulir Arabic Learning App",
-        text: lines.join("\n"),
-        replyTo: data.email,
-      },
-      { apiKey: process.env["LOVABLE_API_KEY"], idempotencyKey: `interest-${id}` },
-    );
+    try {
+      await notifyOwner(
+        {
+          subject: "Pesan baru dari formulir Arabic Learning App",
+          text: lines.join("\n"),
+          replyTo: data.email,
+        },
+        { apiKey: process.env["LOVABLE_API_KEY"], idempotencyKey: `interest-${id}` },
+      );
+    } catch (notifyError) {
+      // Data is already persisted; log notification failure without causing duplicate retries.
+      console.error("interest_submissions notifyOwner failed", notifyError);
+    }
     return { ok: true as const };
   });

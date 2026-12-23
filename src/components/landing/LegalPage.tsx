@@ -15,7 +15,7 @@ export function LegalPage({
   return (
     <>
       <SiteHeader />
-      <main className="bg-ivory">
+      <main id="konten" className="bg-ivory">
         <div className="shell grid gap-12 py-16 md:py-24 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-5">
             <p className="eyebrow flex items-center gap-3 text-pink-deep">

@@ -317,12 +317,12 @@ const CAL_MARKS: Record<number, "pink" | "emerald"> = {
   23: "pink",
 };
 
-const RECENT = [
-  "Nilai kuis Mufradat Kelas VII A disimpan",
-  "Materi baru: الْمُبْتَدَأُ وَالْخَبَرُ",
-  "Kehadiran Kelas VIII A dicatat",
-  "Modul ajar Pekan 6 diperbarui",
-] as const;
+const RECENT: readonly { text: string; ar?: string }[] = [
+  { text: "Nilai kuis Mufradat Kelas VII A disimpan" },
+  { text: "Materi baru: ", ar: "الْمُبْتَدَأُ وَالْخَبَرُ" },
+  { text: "Kehadiran Kelas VIII A dicatat" },
+  { text: "Modul ajar Pekan 6 diperbarui" },
+];
 
 const MATERIALS = [
   { ar: "أَدَوَاتُ الْمَدْرَسَةِ", cat: "Mufradat", kelas: "VII" },
@@ -375,11 +375,18 @@ export function FullInterface({ className }: { className?: string | undefined })
               <PanelTitle>Aktivitas terbaru</PanelTitle>
               <ul className="space-y-2">
                 {RECENT.map((r, i) => (
-                  <li key={r} className="flex gap-2 text-[10px] leading-snug">
+                  <li key={r.text} className="flex gap-2 text-[10px] leading-snug">
                     <span
                       className={cn("mt-1 size-1.5 shrink-0", i === 0 ? "bg-pink" : "bg-sage")}
                     />
-                    <span>{r}</span>
+                    <span>
+                      {r.text}
+                      {r.ar ? (
+                        <span lang="ar" dir="rtl">
+                          {r.ar}
+                        </span>
+                      ) : null}
+                    </span>
                   </li>
                 ))}
               </ul>
