@@ -56,7 +56,31 @@ describe("InterestForm", () => {
     expect(screen.queryByText("Nama wajib diisi.")).not.toBeInTheDocument();
   });
 
-  it("submits trimmed values and renders confirmation on success", async () => {
+  it("updates the message character counter and validates optional field limits", () => {
+    renderForm();
+
+    const messageInput = screen.getByLabelText(/Pesan/i);
+    expect(screen.getByText("0/1000")).toBeInTheDocument();
+
+    fireEvent.change(messageInput, { target: { value: "Halo" } });
+    expect(screen.getByText("4/1000")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Nama"), { target: { value: "Siti" } });
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "siti@example.com" } });
+    fireEvent.change(screen.getByLabelText(/Sekolah \/ Lembaga/i), {
+      target: { value: "a".repeat(151) },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Kirim/i }));
+
+    expect(screen.getByLabelText(/Sekolah \/ Lembaga/i)).toHaveAttribute(
+      "aria-describedby",
+      "institution-error",
+    );
+    expect(screen.getByText("Nama sekolah maksimal 150 karakter.")).toBeInTheDocument();
+    expect(mockSend).not.toHaveBeenCalled();
+  });
+
+  it("submits trimmed values, renders confirmation, and allows resetting to send another message", async () => {
     mockSend.mockResolvedValue({ ok: true });
     renderForm();
 
@@ -82,10 +106,14 @@ describe("InterestForm", () => {
         website: "",
       },
     });
+
+    fireEvent.click(screen.getByRole("button", { name: /Kirim pesan lain/i }));
+    expect(screen.getByLabelText("Nama")).toHaveValue("");
+    expect(screen.getByLabelText("Email")).toHaveValue("");
   });
 
-  it("shows an error alert when the server reports failure", async () => {
-    mockSend.mockResolvedValue({ ok: false });
+  it("shows an error alert when the server reports failure or rejects", async () => {
+    mockSend.mockResolvedValueOnce({ ok: false });
     renderForm();
 
     fireEvent.change(screen.getByLabelText("Nama"), { target: { value: "Siti Aisyah" } });
@@ -94,8 +122,17 @@ describe("InterestForm", () => {
 
     await waitFor(() => {
       expect(screen.getByRole("alert")).toHaveTextContent(
-        "Pesan belum terkirim. Silakan coba lagi.",
+        "Pesan belum terkirim. Silakan periksa koneksi Anda dan coba lagi.",
       );
+    });
+
+    mockSend.mockRejectedValueOnce(new Error("Network error"));
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "siti2@example.com" } });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Kirim/i }));
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toBeInTheDocument();
     });
   });
 });

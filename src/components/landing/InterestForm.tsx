@@ -2,30 +2,76 @@ import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, Check } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { submitInterest } from "@/lib/interest.functions";
 import { interestSchema } from "@/lib/interest.schema";
+import { cn } from "@/lib/utils";
 
 import { ctaArrowClass, ctaClass } from "./cta";
 
 type FieldName = "name" | "email" | "institution" | "message";
+type FormValues = Record<FieldName | "website", string>;
 type Errors = Partial<Record<FieldName, string>>;
+
+const MESSAGE_MAX_LENGTH = 1000;
+
+const INITIAL_VALUES: FormValues = {
+  name: "",
+  email: "",
+  institution: "",
+  message: "",
+  website: "",
+};
 
 const fieldClass =
   "h-12 rounded-none border-charcoal/30 bg-background px-4 text-base shadow-none focus-visible:border-emerald focus-visible:ring-2 focus-visible:ring-emerald/30 md:text-base";
 
+function Field({
+  id,
+  label,
+  required = false,
+  error,
+  meta,
+  children,
+}: {
+  id: FieldName;
+  label: string;
+  required?: boolean;
+  error?: string | undefined;
+  meta?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-4">
+        <Label htmlFor={id} className="eyebrow text-emerald">
+          {label}
+          {required ? (
+            <span aria-hidden="true" className="ml-1 text-pink-deep">
+              *
+            </span>
+          ) : (
+            <span className="ml-1 normal-case tracking-normal text-graygreen">(opsional)</span>
+          )}
+        </Label>
+        {meta}
+      </div>
+      {children}
+      {error ? (
+        <p id={`${id}-error`} className="mt-2 text-sm text-destructive">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export function InterestForm() {
-  const [values, setValues] = useState({
-    name: "",
-    email: "",
-    institution: "",
-    message: "",
-    website: "",
-  });
+  const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<Errors>({});
   const [failed, setFailed] = useState(false);
   const send = useServerFn(submitInterest);
@@ -36,8 +82,9 @@ export function InterestForm() {
     onError: () => setFailed(true),
   });
 
-  const set = (key: keyof typeof values) => (value: string) => {
+  const set = (key: keyof FormValues) => (value: string) => {
     setValues((prev) => ({ ...prev, [key]: value }));
+    if (failed) setFailed(false);
     if (key !== "website") {
       setErrors((prev) => {
         if (!prev[key]) return prev;
@@ -46,6 +93,13 @@ export function InterestForm() {
         return next;
       });
     }
+  };
+
+  const resetForm = () => {
+    setValues(INITIAL_VALUES);
+    setErrors({});
+    setFailed(false);
+    mutation.reset();
   };
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -86,19 +140,35 @@ export function InterestForm() {
         <p className="mt-3 max-w-md text-base leading-relaxed text-charcoal/80">
           Kami akan menghubungi Anda melalui email yang Anda berikan.
         </p>
-        <Link to="/" className={ctaClass("outlineDark", "mt-8")}>
-          Kembali ke beranda
-        </Link>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <Link to="/" className={ctaClass("emerald")}>
+            Kembali ke beranda
+          </Link>
+          <button type="button" onClick={resetForm} className={ctaClass("outlineDark")}>
+            Kirim pesan lain
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-6" aria-label="Formulir minat">
-      <div>
-        <Label htmlFor="name" className="eyebrow text-emerald">
-          Nama
-        </Label>
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      aria-busy={mutation.isPending}
+      className="space-y-6"
+      aria-label="Formulir minat"
+    >
+      <p className="text-xs text-charcoal/70">
+        Kolom bertanda{" "}
+        <span aria-hidden="true" className="font-semibold text-pink-deep">
+          *
+        </span>{" "}
+        wajib diisi.
+      </p>
+
+      <Field id="name" label="Nama" required error={errors.name}>
         <Input
           id="name"
           name="name"
@@ -109,19 +179,11 @@ export function InterestForm() {
           onChange={(e) => set("name")(e.target.value)}
           aria-invalid={errors.name ? true : undefined}
           aria-describedby={errors.name ? "name-error" : undefined}
-          className={`mt-2 ${fieldClass}`}
+          className={cn("mt-2", fieldClass)}
         />
-        {errors.name ? (
-          <p id="name-error" className="mt-2 text-sm text-destructive">
-            {errors.name}
-          </p>
-        ) : null}
-      </div>
+      </Field>
 
-      <div>
-        <Label htmlFor="email" className="eyebrow text-emerald">
-          Email
-        </Label>
+      <Field id="email" label="Email" required error={errors.email}>
         <Input
           id="email"
           name="email"
@@ -133,20 +195,11 @@ export function InterestForm() {
           onChange={(e) => set("email")(e.target.value)}
           aria-invalid={errors.email ? true : undefined}
           aria-describedby={errors.email ? "email-error" : undefined}
-          className={`mt-2 ${fieldClass}`}
+          className={cn("mt-2", fieldClass)}
         />
-        {errors.email ? (
-          <p id="email-error" className="mt-2 text-sm text-destructive">
-            {errors.email}
-          </p>
-        ) : null}
-      </div>
+      </Field>
 
-      <div>
-        <Label htmlFor="institution" className="eyebrow text-emerald">
-          Sekolah / Lembaga{" "}
-          <span className="normal-case tracking-normal text-graygreen">(opsional)</span>
-        </Label>
+      <Field id="institution" label="Sekolah / Lembaga" error={errors.institution}>
         <Input
           id="institution"
           name="institution"
@@ -156,36 +209,37 @@ export function InterestForm() {
           onChange={(e) => set("institution")(e.target.value)}
           aria-invalid={errors.institution ? true : undefined}
           aria-describedby={errors.institution ? "institution-error" : undefined}
-          className={`mt-2 ${fieldClass}`}
+          className={cn("mt-2", fieldClass)}
         />
-        {errors.institution ? (
-          <p id="institution-error" className="mt-2 text-sm text-destructive">
-            {errors.institution}
-          </p>
-        ) : null}
-      </div>
+      </Field>
 
-      <div>
-        <Label htmlFor="message" className="eyebrow text-emerald">
-          Pesan <span className="normal-case tracking-normal text-graygreen">(opsional)</span>
-        </Label>
+      <Field
+        id="message"
+        label="Pesan"
+        error={errors.message}
+        meta={
+          <span
+            className={cn(
+              "text-xs tabular-nums",
+              values.message.length > MESSAGE_MAX_LENGTH ? "text-destructive" : "text-graygreen",
+            )}
+          >
+            {values.message.length}/{MESSAGE_MAX_LENGTH}
+          </span>
+        }
+      >
         <Textarea
           id="message"
           name="message"
           rows={4}
-          maxLength={1000}
+          maxLength={MESSAGE_MAX_LENGTH}
           value={values.message}
           onChange={(e) => set("message")(e.target.value)}
           aria-invalid={errors.message ? true : undefined}
           aria-describedby={errors.message ? "message-error" : undefined}
-          className={`mt-2 ${fieldClass} h-auto py-3`}
+          className={cn("mt-2", fieldClass, "h-auto py-3")}
         />
-        {errors.message ? (
-          <p id="message-error" className="mt-2 text-sm text-destructive">
-            {errors.message}
-          </p>
-        ) : null}
-      </div>
+      </Field>
 
       {/* Hidden from people; bots tend to fill it. */}
       <div className="hidden" aria-hidden="true">
@@ -202,7 +256,7 @@ export function InterestForm() {
 
       {failed ? (
         <p role="alert" className="border border-destructive px-4 py-3 text-sm text-destructive">
-          Pesan belum terkirim. Silakan coba lagi.
+          Pesan belum terkirim. Silakan periksa koneksi Anda dan coba lagi.
         </p>
       ) : null}
 

@@ -223,35 +223,41 @@ const STUDENTS = [
 
 function StudentTable({ rows = 5, compact = false }: { rows?: number; compact?: boolean }) {
   return (
-    <table className="w-full text-left text-[10px]">
-      <thead>
-        <tr className="border-b border-charcoal text-[8px] uppercase tracking-[0.14em] text-graygreen">
-          <th className="py-1.5 font-semibold">Nama</th>
-          <th className="py-1.5 font-semibold">Kelas</th>
-          {compact ? null : <th className="py-1.5 font-semibold">Hadir</th>}
-          <th className="py-1.5 text-right font-semibold">Nilai</th>
-          <th className="py-1.5 pl-3 font-semibold">Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        {STUDENTS.slice(0, rows).map((s) => (
-          <tr key={s.name} className="border-b border-line last:border-b-0">
-            <td className="py-1.5 font-medium">{s.name}</td>
-            <td className="py-1.5 text-graygreen">{s.kelas}</td>
-            {compact ? null : <td className="py-1.5 tabular-nums text-graygreen">{s.hadir}</td>}
-            <td className="py-1.5 text-right font-semibold tabular-nums">{s.nilai}</td>
-            <td className="py-1.5 pl-3">
-              <span className="inline-flex items-center gap-1.5">
-                <span
-                  className={cn("size-1.5", s.status === "Remedial" ? "bg-pink" : "bg-emerald")}
-                />
-                {s.status}
-              </span>
-            </td>
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[260px] text-left text-[10px]">
+        <thead>
+          <tr className="border-b border-charcoal text-[8px] uppercase tracking-[0.14em] text-graygreen">
+            <th className="py-1.5 font-semibold">Nama</th>
+            <th className="py-1.5 font-semibold">Kelas</th>
+            {compact ? null : <th className="py-1.5 font-semibold">Hadir</th>}
+            <th className="py-1.5 text-right font-semibold">Nilai</th>
+            <th className="py-1.5 pl-3 font-semibold">Status</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {STUDENTS.slice(0, rows).map((s) => (
+            <tr key={s.name} className="border-b border-line last:border-b-0">
+              <td className="py-1.5 pr-2 font-medium whitespace-nowrap">{s.name}</td>
+              <td className="py-1.5 pr-2 text-graygreen whitespace-nowrap">{s.kelas}</td>
+              {compact ? null : (
+                <td className="py-1.5 pr-2 tabular-nums text-graygreen whitespace-nowrap">
+                  {s.hadir}
+                </td>
+              )}
+              <td className="py-1.5 text-right font-semibold tabular-nums">{s.nilai}</td>
+              <td className="py-1.5 pl-3 whitespace-nowrap">
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className={cn("size-1.5", s.status === "Remedial" ? "bg-pink" : "bg-emerald")}
+                  />
+                  {s.status}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -267,13 +273,17 @@ export function HeroDashboard({ className }: { className?: string | undefined })
         <Sidebar active="Dasbor" className="hidden sm:block" />
         <div className="min-w-0 flex-1">
           <TopBar title="Dasbor" meta="Tahun Ajaran 2026/2027 · Ganjil" />
-          <div className="grid grid-cols-2 divide-x divide-line border-b border-line md:grid-cols-4">
-            <Stat label="Siswa" value="96" note="4 kelas" />
-            <Stat label="Materi" value="48" note="6 kategori" />
-            <div className="border-t border-line md:border-t-0">
+          <div className="grid grid-cols-2 border-b border-line md:grid-cols-4">
+            <div>
+              <Stat label="Siswa" value="96" note="4 kelas" />
+            </div>
+            <div className="border-l border-line">
+              <Stat label="Materi" value="48" note="6 kategori" />
+            </div>
+            <div className="border-t border-line md:border-l md:border-t-0">
               <Stat label="Tugas aktif" value="7" note="3 perlu dinilai" />
             </div>
-            <div className="border-t border-line md:border-t-0">
+            <div className="border-l border-t border-line md:border-t-0">
               <Stat label="Rata-rata" value="82" note="Seluruh kelas" />
             </div>
           </div>
@@ -340,13 +350,17 @@ export function FullInterface({ className }: { className?: string | undefined })
         <Sidebar active="Dasbor" className="hidden w-40 md:block" />
         <div className="min-w-0 flex-1">
           <TopBar title="Dasbor — Ustadzah Fatimah" meta="Tahun Ajaran 2026/2027 · Ganjil" />
-          <div className="grid grid-cols-2 divide-x divide-line border-b border-line lg:grid-cols-4">
-            <Stat label="Siswa" value="96" note="4 kelas" />
-            <Stat label="Kehadiran" value="94%" note="Bulan ini" />
-            <div className="border-t border-line lg:border-t-0">
+          <div className="grid grid-cols-2 border-b border-line lg:grid-cols-4">
+            <div>
+              <Stat label="Siswa" value="96" note="4 kelas" />
+            </div>
+            <div className="border-l border-line">
+              <Stat label="Kehadiran" value="94%" note="Bulan ini" />
+            </div>
+            <div className="border-t border-line lg:border-l lg:border-t-0">
               <Stat label="Tugas selesai" value="81%" note="7 tugas aktif" />
             </div>
-            <div className="border-t border-line lg:border-t-0">
+            <div className="border-l border-t border-line lg:border-t-0">
               <Stat label="Rata-rata nilai" value="82" note="Seluruh kelas" />
             </div>
           </div>
@@ -370,7 +384,7 @@ export function FullInterface({ className }: { className?: string | undefined })
             </div>
           </div>
 
-          <div className="hidden border-t border-line sm:grid sm:grid-cols-2 sm:divide-x sm:divide-line lg:grid-cols-4">
+          <div className="hidden border-t border-line sm:grid sm:grid-cols-2 lg:grid-cols-4">
             <div className="p-4 sm:p-5">
               <PanelTitle>Aktivitas terbaru</PanelTitle>
               <ul className="space-y-2">
@@ -391,12 +405,12 @@ export function FullInterface({ className }: { className?: string | undefined })
                 ))}
               </ul>
             </div>
-            <div className="p-4 sm:p-5">
+            <div className="border-l border-line p-4 sm:p-5">
               <PanelTitle>Statistik asesmen</PanelTitle>
               <ScoreBars values={[30, 48, 70, 100, 84, 52]} className="h-20" />
               <div className="mt-2 text-[9px] text-graygreen">Sebaran nilai · 12 asesmen</div>
             </div>
-            <div className="border-t border-line p-4 sm:p-5 lg:border-t-0">
+            <div className="border-t border-line p-4 sm:p-5 lg:border-l lg:border-t-0">
               <PanelTitle>Kalender akademik</PanelTitle>
               <div className="grid grid-cols-7 gap-px text-center text-[9px] tabular-nums">
                 {CAL_DAYS.map((d) => {
@@ -417,7 +431,7 @@ export function FullInterface({ className }: { className?: string | undefined })
                 })}
               </div>
             </div>
-            <div className="border-t border-line p-4 sm:p-5 lg:border-t-0">
+            <div className="border-l border-t border-line p-4 sm:p-5 lg:border-t-0">
               <PanelTitle>Materi Bahasa Arab</PanelTitle>
               <ul>
                 {MATERIALS.map((m) => (
@@ -446,12 +460,12 @@ export function FullInterface({ className }: { className?: string | undefined })
 
 function Tabs({ items, active = 0 }: { items: readonly string[]; active?: number }) {
   return (
-    <div className="flex gap-5 border-b border-line px-4">
+    <div className="flex gap-5 overflow-x-auto border-b border-line px-4">
       {items.map((t, i) => (
         <span
           key={t}
           className={cn(
-            "-mb-px border-b-2 py-2 text-[10px]",
+            "-mb-px shrink-0 whitespace-nowrap border-b-2 py-2 text-[10px]",
             i === active
               ? "border-pink font-semibold text-emerald"
               : "border-transparent text-graygreen",
@@ -543,11 +557,11 @@ export function MaterialMock({ className }: { className?: string | undefined }) 
     >
       <TopBar title="Bank Materi — Mufradat" />
       <Tabs items={["Mufradat", "Nahwu", "Sharaf", "Qira'ah", "Kitabah"]} />
-      <div className="grid grid-cols-2 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-px bg-line sm:grid-cols-3">
         {VOCAB.map((v, i) => (
           <div
             key={v.ar}
-            className={cn("border-b border-r border-line px-4 py-4", i === 0 && "bg-blush/50")}
+            className={cn("px-4 py-4", i === 0 ? "bg-blush" : "bg-background")}
           >
             <div lang="ar" dir="rtl" className="text-2xl leading-normal text-emerald">
               {v.ar}
